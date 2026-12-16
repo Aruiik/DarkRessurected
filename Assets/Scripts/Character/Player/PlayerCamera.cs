@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class PlayerCamera : MonoBehaviour
 {
@@ -23,6 +24,14 @@ public class PlayerCamera : MonoBehaviour
     private Vector3 cameraObjectPosition;
     [SerializeField] float leftAndRightLookAngle;
     [SerializeField] float upAndDownLookAngle;
+    [Header("Lock On")]
+    [SerializeField] float lockOnTurnSmoothTime = 0.2f;
+    [SerializeField] float lockOnTargetHeight = 1.1f;
+    private EnemyManager lockOnTarget;
+    private float lockOnYawVelocity;
+    private float lockOnPitchVelocity;
+
+    public EnemyManager CurrentLockOnTarget => lockOnTarget;
     private float cameraZPosition;                          // DOMYŚLNA POZYCJA KAMERY
     private float targetCameraZPosition;                    // POZYCJA KAMERY W ZALEŻNOŚCI OD KOLIZJI
 
@@ -44,6 +53,12 @@ public class PlayerCamera : MonoBehaviour
         cameraZPosition = cameraObject.transform.localPosition.z;
     }
 
+    private void Update()
+    {
+        if (player != null && Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame)
+            ToggleLockOn();
+    }
+
     public void HandleAllCameraActions()
     {
         if (player != null)
@@ -51,7 +66,53 @@ public class PlayerCamera : MonoBehaviour
             HandleFollowTarget();
             HandleRotations();
             HandleCollisions();
+            HandleLockOnFacing();
         }
+    }
+
+    public void ToggleLockOn()
+    {
+        if (lockOnTarget != null && !lockOnTarget.isDead)
+        {
+            lockOnTarget = null;
+            return;
+        }
+
+        lockOnTarget = FindNearestEnemy();
+    }
+
+    private EnemyManager FindNearestEnemy()
+    {
+        if (player == null) return null;
+
+        EnemyManager nearestEnemy = null;
+        float nearestDistanceSquared = float.PositiveInfinity;
+        EnemyManager[] enemies = FindObjectsByType<EnemyManager>(FindObjectsSortMode.None);
+        foreach (EnemyManager enemy in enemies)
+        {
+            if (enemy == null || !enemy.isActiveAndEnabled || enemy.isDead) continue;
+
+            float distanceSquared = (enemy.transform.position - player.transform.position).sqrMagnitude;
+            if (distanceSquared >= nearestDistanceSquared) continue;
+
+            nearestDistanceSquared = distanceSquared;
+            nearestEnemy = enemy;
+        }
+
+        return nearestEnemy;
+    }
+
+    private void HandleLockOnFacing()
+    {
+        if (lockOnTarget == null || lockOnTarget.isDead || player.isPerformingAction || !player.canRotate)
+            return;
+
+        Vector3 directionToTarget = lockOnTarget.transform.position - player.transform.position;
+        directionToTarget.y = 0f;
+        if (directionToTarget.sqrMagnitude < 0.001f) return;
+
+        Quaternion targetRotation = Quaternion.LookRotation(directionToTarget);
+        player.transform.rotation = Quaternion.Slerp(player.transform.rotation, targetRotation, 12f * Time.deltaTime);
     }
 
     private void HandleFollowTarget()
@@ -63,9 +124,24 @@ public class PlayerCamera : MonoBehaviour
     private void HandleRotations()
     {
         // ROTACJA KAMERY W LEWO I PRAWO NA PODSTAWIE HORYZONTALNEGO INPUTU GRACZA
-        leftAndRightLookAngle += (PlayerInputManager.Instance.cameraHorizontalInput * leftAndRightRotationSpeed) * Time.deltaTime;
+        if (lockOnTarget != null && !lockOnTarget.isDead)
+        {
+            Vector3 targetPosition = lockOnTarget.transform.position + Vector3.up * lockOnTargetHeight;
+            Vector3 direction = targetPosition - cameraPivotTransform.position;
+            float horizontalDistance = new Vector2(direction.x, direction.z).magnitude;
+            float targetYaw = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
+            float targetPitch = -Mathf.Atan2(direction.y, horizontalDistance) * Mathf.Rad2Deg;
+            leftAndRightLookAngle = Mathf.SmoothDampAngle(leftAndRightLookAngle, targetYaw, ref lockOnYawVelocity, lockOnTurnSmoothTime);
+            upAndDownLookAngle = Mathf.SmoothDampAngle(upAndDownLookAngle, targetPitch, ref lockOnPitchVelocity, lockOnTurnSmoothTime);
+        }
+        else
+        {
+            lockOnTarget = null;
+            leftAndRightLookAngle += (PlayerInputManager.Instance.cameraHorizontalInput * leftAndRightRotationSpeed) * Time.deltaTime;
+            upAndDownLookAngle -= (PlayerInputManager.Instance.cameraVerticalInput * upAndDownRotationSpeed) * Time.deltaTime;
+        }
         // ROTACJA KAMERY W GÓRĘ I DÓŁ NA PODSTAWIE WERTYKALNEGO INPUTU GRACZA
-        upAndDownLookAngle -= (PlayerInputManager.Instance.cameraVerticalInput * upAndDownRotationSpeed) * Time.deltaTime;
+        // Pitch is driven by either mouse input or the selected lock-on target above.
         // OGRANICZENIE KĄTA OBRACANIA KAMERY W GÓRĘ I DÓŁ
         upAndDownLookAngle = Mathf.Clamp(upAndDownLookAngle, minimumPivot, maximumPivot);
 

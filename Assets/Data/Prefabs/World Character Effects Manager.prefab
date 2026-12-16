@@ -44,5 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0084a50e80473614d9f35ae09dd13f17, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  takeDamageEffect: {fileID: 11400000, guid: 8bafd3198294db5408649e6efe10acb4, type: 2}
   instantEffects:
   - {fileID: 11400000, guid: 2493e2ce2b7220a44b37e7b5ff23a2af, type: 2}
+  - {fileID: 11400000, guid: 8bafd3198294db5408649e6efe10acb4, type: 2}

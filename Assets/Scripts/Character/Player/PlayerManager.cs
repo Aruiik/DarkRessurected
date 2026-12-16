@@ -1,11 +1,16 @@
 using System;
 using UnityEngine;
+using System.Collections;
 
 public class PlayerManager : CharacterManager 
 {
+    [Header("Debug menu")]
+    [SerializeField] bool respawnCharacter = false;
+    
     [HideInInspector] public PlayerAnimatorManager playerAnimatorManager;
     [HideInInspector] public PlayerLocomotionManager playerLocomotionManager;
     [HideInInspector] public PlayerStatsManager playerStatsManager;
+    [HideInInspector] public PlayerCombatManager playerCombatManager;
     private PlayerUIHudManager playerUIHudManager;
 
     protected override void Awake()
@@ -15,6 +20,7 @@ public class PlayerManager : CharacterManager
         playerLocomotionManager = GetComponent<PlayerLocomotionManager>();
         playerAnimatorManager = GetComponent<PlayerAnimatorManager>();
         playerStatsManager = GetComponent<PlayerStatsManager>();
+        playerCombatManager = GetComponent<PlayerCombatManager>();
     }
 
     private void Start()
@@ -30,6 +36,8 @@ public class PlayerManager : CharacterManager
 
         // UPDATE DO SPRAWDZANIA CZY MOŻNA REGENEROWAĆ STAMINĘ
         playerStatsManager.RegenerateStamina();
+
+        DebugMenu();
     }
 
     protected override void LateUpdate()
@@ -37,6 +45,16 @@ public class PlayerManager : CharacterManager
         base.LateUpdate();
 
         PlayerCamera.Instance.HandleAllCameraActions();
+    }
+
+    public override IEnumerator ProcessDeathEvent(bool manuallySelectDeathAnimation = false)
+    {
+        if (character is PlayerManager player)
+        {
+            PlayerUIManager.Instance.playerUiPopUpManager.SendYouDiedPopUp();
+        }
+
+        yield return base.ProcessDeathEvent(manuallySelectDeathAnimation);
     }
 
     public void OnAsignCamera()
@@ -58,6 +76,28 @@ public class PlayerManager : CharacterManager
     {
         if (playerUIHudManager != null)
             playerStatsManager.CurrentStaminaChanged -= playerUIHudManager.SetNewStaminaValue;
+    }
+
+    public override void ReviveCharacter()
+    {
+        base.ReviveCharacter();
+
+        if (character is PlayerManager player)
+        {
+            player.playerStatsManager.SetCurrentHealth(player.playerStatsManager.maxHealth);
+            player.playerStatsManager.SetCurrentStamina(player.playerStatsManager.maxStamina);
+
+            playerAnimatorManager.PlayTargetActionAnimation("Empty", false);
+        }
+    }
+
+    private void DebugMenu()
+    {
+        if (respawnCharacter)
+        {
+            respawnCharacter = false;
+            ReviveCharacter();
+        }
     }
     
 }

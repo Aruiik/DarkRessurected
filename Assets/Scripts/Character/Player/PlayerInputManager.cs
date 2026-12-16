@@ -3,12 +3,14 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.SceneManagement;
 using System;
+using UnityEngine.InputSystem;
 
 public class PlayerInputManager : MonoBehaviour
 {
     public static PlayerInputManager Instance;
     public PlayerManager player;
     PlayerControls playerControls;
+    InputAction attackAction;
 
     [Header("Movement Input")]
     [SerializeField] Vector2 movementInput;
@@ -67,6 +69,9 @@ public class PlayerInputManager : MonoBehaviour
         if (playerControls == null)
         {
             playerControls = new PlayerControls();
+            // LPM: niezależna akcja, dzięki czemu nie trzeba regenerować wrappera Input System.
+            attackAction = new InputAction("Attack", InputActionType.Button, "<Mouse>/leftButton");
+            attackAction.performed += _ => attackInput = true;
 
             playerControls.PlayerMovement.Movement.performed += i => movementInput = i.ReadValue<Vector2>();
             playerControls.PlayerCamera.Movement.performed += i => cameraInput = i.ReadValue<Vector2>();
@@ -79,11 +84,13 @@ public class PlayerInputManager : MonoBehaviour
         }
 
         playerControls.Enable();
+        attackAction?.Enable();
     }
 
     private void OnDestroy()
     {
         SceneManager.activeSceneChanged -= OnSceneChange;
+        attackAction?.Dispose();
     }
 
 
@@ -98,6 +105,7 @@ public class PlayerInputManager : MonoBehaviour
         HandlePlayerMovementInput();
         HandleDodgeInput();
         HandleJumpInput();
+        HandleAttackInput();
     }
 
     // MOVEMEMNT
@@ -157,6 +165,15 @@ public class PlayerInputManager : MonoBehaviour
             player.playerLocomotionManager.AttemptToPerformJump();
         }
         
+    }
+
+    private bool attackInput;
+    private void HandleAttackInput()
+    {
+        if (!attackInput) return;
+        attackInput = false;
+        if (player != null && player.playerCombatManager != null)
+            player.playerCombatManager.AttemptLightAttack();
     }
 
 }

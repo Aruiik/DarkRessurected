@@ -5,6 +5,7 @@ public class PlayerUIManager : MonoBehaviour
     public static PlayerUIManager Instance;
 
     [HideInInspector] public PlayerUIHudManager playerUIHudManager;
+    [HideInInspector] public PlayerUiPopUpManager playerUiPopUpManager;
  
     private void Awake()
     {
@@ -18,6 +19,7 @@ public class PlayerUIManager : MonoBehaviour
         }
 
         playerUIHudManager = GetComponentInChildren<PlayerUIHudManager>();
+        playerUiPopUpManager = GetComponentInChildren<PlayerUiPopUpManager>();
     }
 
     private void Start()

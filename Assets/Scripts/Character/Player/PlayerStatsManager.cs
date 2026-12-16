@@ -6,15 +6,36 @@ public class PlayerStatsManager : CharacterStatsManager
     [Header("Player Stats")]
     public int endurance = 1;
     public int vigor = 1;
-    public int currentHealth { get; private set; }
+    [field: SerializeField] public int currentHealth { get; private set; }
     public int maxHealth { get; private set; }    
-    public int currentStamina { get; private set; }
+    [field: SerializeField] public int currentStamina { get; private set; }
     public int maxStamina { get; private set; }
     
     public event Action<int, int> CurrentStaminaChanged;
     public event Action<int, int> CurrentHealthChanged;
     private float staminaChangeRemainder;
     private float healthChangeRemainder;
+    private int lastHealthValue;
+
+    private void OnValidate()
+    {
+        if (!Application.isPlaying || maxHealth <= 0 || currentHealth == lastHealthValue)
+            return;
+
+        int oldValue = lastHealthValue;
+        currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
+        lastHealthValue = currentHealth;
+
+        CurrentHealthChanged?.Invoke(oldValue, currentHealth);
+        CheckHP(oldValue, currentHealth);
+        ResetStaminaRegenTimer(oldValue, currentHealth);
+    }
+
+    [ContextMenu("Set Health to 0")]
+    private void SetHealthToZeroForTesting()
+    {
+        SetCurrentHealth(0);
+    }
 
     public void InitializeStats()
     {
@@ -22,6 +43,14 @@ public class PlayerStatsManager : CharacterStatsManager
         maxHealth = CalculateHealthBasedOnVigorLevel(vigor);
         SetCurrentStamina(maxStamina);
         SetCurrentHealth(maxHealth);
+    }
+
+    public void CheckHP(int oldValue, int newValue)
+    {
+        if (character != null && newValue <= 0 && !character.isDead)
+        {
+            StartCoroutine(character.ProcessDeathEvent());
+        }
     }
 
     public void SetCurrentStamina(int newValue)
@@ -48,10 +77,13 @@ public class PlayerStatsManager : CharacterStatsManager
             return;
 
         currentHealth = newValue;
+        lastHealthValue = newValue;
         if (currentHealth == 0)
             healthChangeRemainder = 0f;
 
         CurrentHealthChanged?.Invoke(oldValue, newValue);
+        CheckHP(oldValue, newValue);
+
         print(currentHealth);
         ResetStaminaRegenTimer(oldValue, newValue);
     }

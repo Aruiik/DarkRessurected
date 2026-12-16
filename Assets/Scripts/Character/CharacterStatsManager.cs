@@ -4,7 +4,7 @@ using UnityEngine;
 public class CharacterStatsManager : MonoBehaviour
 {
     [HideInInspector] public PlayerStatsManager playerStatsManager;
-    [HideInInspector] CharacterManager character;
+    [HideInInspector] public CharacterManager character;
 
     [UnitHeaderInspectable("Stamina regeneration")]
     private float staminaRegenerationTimer = 0;

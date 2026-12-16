@@ -24,8 +24,8 @@ public class CharacterAnimatorManager : MonoBehaviour
             verticalAmmount = 2;
         }
 
-        character.animator.SetFloat(horizontal, horizontalAmmount, 0.1f, Time.deltaTime);
-        character.animator.SetFloat(vertical, verticalAmmount, 0.1f, Time.deltaTime);
+        character.animator.SetFloat(horizontal, horizontalAmmount, 0.15f, Time.deltaTime);
+        character.animator.SetFloat(vertical, verticalAmmount, 0.15f, Time.deltaTime);
     }
 
     public virtual void PlayTargetActionAnimation(string targetAnimation, bool isPerformingAction, bool applyRootMotion = true, bool canRotate = false, bool canMove = false)

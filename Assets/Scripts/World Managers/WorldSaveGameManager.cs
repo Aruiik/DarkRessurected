@@ -10,6 +10,8 @@ public class WorldSaveGameManager : MonoBehaviour
     [SerializeField] GameObject playerPrefab;
     [SerializeField] Vector3 playerSpawnPosition;
     [SerializeField] float playerSpawnRotationY;
+    [SerializeField] GameObject enemyPrefab;
+    [SerializeField] Vector3 enemySpawnOffset = new Vector3(0f, 0f, 3f);
 
     private void Awake()
     {
@@ -57,6 +59,13 @@ public class WorldSaveGameManager : MonoBehaviour
         }
 
         Debug.Log($"Spawned player '{player.name}' at {player.transform.position}.", player);
+
+        if (enemyPrefab != null)
+        {
+            Vector3 enemySpawnPosition = playerSpawnPosition + enemySpawnOffset;
+            GameObject enemy = Instantiate(enemyPrefab, enemySpawnPosition, Quaternion.identity);
+            Debug.Log($"Spawned enemy '{enemy.name}' at {enemy.transform.position}.", enemy);
+        }
     }
 
     public int GetWorldSceneIndex()

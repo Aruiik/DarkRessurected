@@ -101,6 +101,20 @@ public class PlayerInputManager : MonoBehaviour
 
     private void HandleAllInputs()
     {
+        if (PlayerUIManager.Instance != null && PlayerUIManager.Instance.playerUIHudManager != null &&
+            PlayerUIManager.Instance.playerUIHudManager.IsAnyMenuOpen)
+        {
+            movementInput = Vector2.zero;
+            cameraInput = Vector2.zero;
+            sprintInput = false;
+            dodgeInput = false;
+            jumpInput = false;
+            attackInput = false;
+            HandleCameraMovementInput();
+            HandlePlayerMovementInput();
+            return;
+        }
+
         HandleCameraMovementInput();
         HandlePlayerMovementInput();
         HandleDodgeInput();

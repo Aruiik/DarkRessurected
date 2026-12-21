@@ -1,11 +1,29 @@
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
+
+public enum PlayerAttribute
+{
+    Endurance,
+    Vitality,
+    Strength
+}
 
 public class PlayerStatsManager : CharacterStatsManager
 {
     [Header("Player Stats")]
     public int endurance = 1;
-    public int vigor = 1;
+    [FormerlySerializedAs("vigor")]
+    public int vitality = 1;
+    public int strength = 1;
+
+    [Header("Level and Experience")]
+    [SerializeField, Min(1)] private int level = 1;
+    [SerializeField, Min(0)] private int currentExperience;
+    [SerializeField, Min(1)] private int baseExperienceToNextLevel = 100;
+    [SerializeField, Min(0)] private int experienceIncreasePerLevel = 25;
+    [SerializeField, Min(0)] private int availableAttributePoints;
+
     [field: SerializeField] public int currentHealth { get; private set; }
     public int maxHealth { get; private set; }    
     [field: SerializeField] public int currentStamina { get; private set; }
@@ -13,6 +31,12 @@ public class PlayerStatsManager : CharacterStatsManager
     
     public event Action<int, int> CurrentStaminaChanged;
     public event Action<int, int> CurrentHealthChanged;
+    public event Action ProgressionChanged;
+
+    public int Level => level;
+    public int CurrentExperience => currentExperience;
+    public int ExperienceToNextLevel => Mathf.Max(1, baseExperienceToNextLevel + (level - 1) * experienceIncreasePerLevel);
+    public int AvailableAttributePoints => availableAttributePoints;
     private float staminaChangeRemainder;
     private float healthChangeRemainder;
     private int lastHealthValue;
@@ -39,10 +63,65 @@ public class PlayerStatsManager : CharacterStatsManager
 
     public void InitializeStats()
     {
+        endurance = Mathf.Max(1, endurance);
+        vitality = Mathf.Max(1, vitality);
+        strength = Mathf.Max(1, strength);
+        level = Mathf.Max(1, level);
         maxStamina = CalculateStaminaBasedOnEnduranceLevel(endurance);
-        maxHealth = CalculateHealthBasedOnVigorLevel(vigor);
+        maxHealth = CalculateHealthBasedOnVitalityLevel(vitality);
         SetCurrentStamina(maxStamina);
         SetCurrentHealth(maxHealth);
+        ProgressionChanged?.Invoke();
+    }
+
+    public void GainExperience(int amount)
+    {
+        if (amount <= 0) return;
+
+        currentExperience += amount;
+        while (currentExperience >= ExperienceToNextLevel)
+        {
+            currentExperience -= ExperienceToNextLevel;
+            level++;
+            availableAttributePoints++;
+        }
+
+        ProgressionChanged?.Invoke();
+    }
+
+    public bool SpendAttributePoint(PlayerAttribute attribute)
+    {
+        if (availableAttributePoints <= 0) return false;
+
+        switch (attribute)
+        {
+            case PlayerAttribute.Endurance:
+                endurance++;
+                break;
+            case PlayerAttribute.Vitality:
+                vitality++;
+                break;
+            case PlayerAttribute.Strength:
+                strength++;
+                break;
+            default:
+                return false;
+        }
+
+        availableAttributePoints--;
+        int previousMaxStamina = maxStamina;
+        int previousMaxHealth = maxHealth;
+        maxStamina = CalculateStaminaBasedOnEnduranceLevel(endurance);
+        maxHealth = CalculateHealthBasedOnVitalityLevel(vitality);
+        SetCurrentStamina(currentStamina + maxStamina - previousMaxStamina);
+        SetCurrentHealth(currentHealth + maxHealth - previousMaxHealth);
+        ProgressionChanged?.Invoke();
+        return true;
+    }
+
+    public float GetStrengthDamage(float baseDamage)
+    {
+        return baseDamage * (1f + Mathf.Max(0, strength - 1) * 0.1f);
     }
 
     public void CheckHP(int oldValue, int newValue)

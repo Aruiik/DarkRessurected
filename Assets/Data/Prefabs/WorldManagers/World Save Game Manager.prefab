@@ -49,4 +49,5 @@ MonoBehaviour:
   playerSpawnPosition: {x: 0, y: 0, z: 0}
   playerSpawnRotationY: 0
   enemyPrefab: {fileID: 7282393190844545722, guid: 4ad347b9729d4de9967972694de8b9c3, type: 3}
-  enemySpawnOffset: {x: 0, y: 0, z: 3}
+  enemySpawnRegionName: EnemySpawnRegion
+  enemySpawnSpacing: 1.5

@@ -20,11 +20,14 @@ public class EnemyManager : CharacterManager
         }
     }
 
-    public void Die()
+    public void Die(PlayerManager playerWhoDefeated = null)
     {
         if (isDead) return;
 
         isDead = true;
+        if (playerWhoDefeated != null && enemyStatsManager != null)
+            playerWhoDefeated.AwardEnemyExperience(enemyStatsManager);
+
         isPerformingAction = true;
         canMove = false;
         canRotate = false;

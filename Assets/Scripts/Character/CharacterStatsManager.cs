@@ -26,13 +26,9 @@ public class CharacterStatsManager : MonoBehaviour
         return stamina;
     }
 
-    public int CalculateHealthBasedOnVigorLevel(int vigor)
+    public int CalculateHealthBasedOnVitalityLevel(int vitality)
     {
-        int health = 0;
-
-        health = vigor * 10;
-
-        return health;
+        return vitality * 10;
     }
 
     public virtual void RegenerateStamina()

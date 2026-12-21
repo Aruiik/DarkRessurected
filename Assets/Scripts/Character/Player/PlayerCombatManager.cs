@@ -109,7 +109,7 @@ public class PlayerCombatManager : MonoBehaviour
                     CharacterManager target = hit.GetComponentInParent<CharacterManager>();
                     if (target == null || target == player || target.isDead || !damaged.Add(target)) continue;
                     TakeDamageEffect effect = Instantiate(WorldCharacterEffectsManager.instance.takeDamageEffect);
-                    effect.physicalDamage = damage;
+                    effect.physicalDamage = player.playerStatsManager.GetStrengthDamage(damage);
                     effect.characterCausingDamage = player;
                     target.characterEffectsManager.ProcessInstantEffect(effect);
                     Destroy(effect);

@@ -2,10 +2,36 @@ using System;
 using UnityEngine;
 using System.Collections;
 
+public enum ExperienceRewardModel
+{
+    FixedPerKill,
+    RandomRangePerKill,
+    EnemyHealthScaled
+}
+
 public class PlayerManager : CharacterManager 
 {
+    private static ExperienceRewardModel sessionExperienceRewardModel = ExperienceRewardModel.FixedPerKill;
+
+    public static ExperienceRewardModel SessionExperienceRewardModel => sessionExperienceRewardModel;
+
+    public static void SetSessionExperienceRewardModel(ExperienceRewardModel model)
+    {
+        sessionExperienceRewardModel = model;
+    }
+
+    public static void ResetSessionExperienceRewardModel()
+    {
+        sessionExperienceRewardModel = ExperienceRewardModel.FixedPerKill;
+    }
+
     [Header("Debug menu")]
     [SerializeField] bool respawnCharacter = false;
+    [SerializeField] private ExperienceRewardModel experienceRewardModel = ExperienceRewardModel.FixedPerKill;
+    [SerializeField, Min(1)] private int fixedExperiencePerKill = 100;
+    [SerializeField, Min(1)] private int randomExperienceMinimum = 75;
+    [SerializeField, Min(1)] private int randomExperienceMaximum = 125;
+    [SerializeField, Min(0f)] private float experiencePerEnemyHealth = 1f;
     
     [HideInInspector] public PlayerAnimatorManager playerAnimatorManager;
     [HideInInspector] public PlayerLocomotionManager playerLocomotionManager;
@@ -16,6 +42,7 @@ public class PlayerManager : CharacterManager
     protected override void Awake()
     {
         base.Awake();
+        experienceRewardModel = sessionExperienceRewardModel;
 
         playerLocomotionManager = GetComponent<PlayerLocomotionManager>();
         playerAnimatorManager = GetComponent<PlayerAnimatorManager>();
@@ -66,9 +93,33 @@ public class PlayerManager : CharacterManager
         playerStatsManager.CurrentStaminaChanged += playerUIHudManager.SetNewStaminaValue;
         playerStatsManager.CurrentHealthChanged -= playerUIHudManager.SetNewHealthValue;
         playerStatsManager.CurrentHealthChanged += playerUIHudManager.SetNewHealthValue;
+        playerUIHudManager.BindPlayerStats(playerStatsManager);
         playerStatsManager.InitializeStats();
         playerUIHudManager.SetMaxStaminaValue(playerStatsManager.maxStamina);
         playerUIHudManager.SetMaxHealthValue(playerStatsManager.maxHealth);
+    }
+
+    public void AwardEnemyExperience(EnemyStatsManager defeatedEnemy)
+    {
+        if (defeatedEnemy == null || playerStatsManager == null) return;
+
+        int reward;
+        switch (experienceRewardModel)
+        {
+            case ExperienceRewardModel.RandomRangePerKill:
+                int minimum = Mathf.Max(1, Mathf.Min(randomExperienceMinimum, randomExperienceMaximum));
+                int maximum = Mathf.Max(minimum, Mathf.Max(randomExperienceMinimum, randomExperienceMaximum));
+                reward = UnityEngine.Random.Range(minimum, maximum + 1);
+                break;
+            case ExperienceRewardModel.EnemyHealthScaled:
+                reward = Mathf.Max(1, Mathf.RoundToInt(defeatedEnemy.MaxHealth * experiencePerEnemyHealth));
+                break;
+            default:
+                reward = Mathf.Max(1, fixedExperiencePerKill);
+                break;
+        }
+
+        playerStatsManager.GainExperience(reward);
     }
     
 

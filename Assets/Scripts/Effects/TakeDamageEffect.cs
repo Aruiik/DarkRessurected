@@ -60,7 +60,7 @@ public class TakeDamageEffect : InstantCharacterEffect
         else if (character is EnemyManager enemy)
         {
             finalDamage = Mathf.Max(1, Mathf.RoundToInt(physicalDamage));
-            enemy.enemyStatsManager.TakeDamage(finalDamage);
+            enemy.enemyStatsManager.TakeDamage(finalDamage, characterCausingDamage as PlayerManager);
         }
 
     }

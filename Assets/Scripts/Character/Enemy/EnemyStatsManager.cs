@@ -19,7 +19,7 @@ public class EnemyStatsManager : MonoBehaviour
         currentHealth = Mathf.Clamp(currentHealth <= 0 ? maxHealth : currentHealth, 0, maxHealth);
     }
 
-    public void TakeDamage(float damage)
+    public void TakeDamage(float damage, PlayerManager playerWhoDefeated = null)
     {
         if (enemy == null || enemy.isDead || damage <= 0f) return;
 
@@ -29,6 +29,6 @@ public class EnemyStatsManager : MonoBehaviour
 
         HealthChanged?.Invoke(oldHealth, currentHealth);
         if (currentHealth == 0)
-            enemy.Die();
+            enemy.Die(playerWhoDefeated);
     }
 }

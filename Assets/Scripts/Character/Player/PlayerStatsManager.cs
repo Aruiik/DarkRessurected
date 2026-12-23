@@ -9,6 +9,12 @@ public enum PlayerAttribute
     Strength
 }
 
+public enum ExperienceProgressionModel
+{
+    Linear,
+    Exponential
+}
+
 public class PlayerStatsManager : CharacterStatsManager
 {
     [Header("Player Stats")]
@@ -20,8 +26,7 @@ public class PlayerStatsManager : CharacterStatsManager
     [Header("Level and Experience")]
     [SerializeField, Min(1)] private int level = 1;
     [SerializeField, Min(0)] private int currentExperience;
-    [SerializeField, Min(1)] private int baseExperienceToNextLevel = 100;
-    [SerializeField, Min(0)] private int experienceIncreasePerLevel = 25;
+    [SerializeField] private ExperienceProgressionModel experienceProgressionModel = ExperienceProgressionModel.Linear;
     [SerializeField, Min(0)] private int availableAttributePoints;
 
     [field: SerializeField] public int currentHealth { get; private set; }
@@ -35,7 +40,11 @@ public class PlayerStatsManager : CharacterStatsManager
 
     public int Level => level;
     public int CurrentExperience => currentExperience;
-    public int ExperienceToNextLevel => Mathf.Max(1, baseExperienceToNextLevel + (level - 1) * experienceIncreasePerLevel);
+    public int ExperienceToNextLevel => experienceProgressionModel switch
+    {
+        ExperienceProgressionModel.Exponential => Mathf.Max(1, Mathf.CeilToInt(200f * Mathf.Pow(1.17f, level - 1))),
+        _ => Mathf.Max(1, 100 * level + 100)
+    };
     public int AvailableAttributePoints => availableAttributePoints;
     private float staminaChangeRemainder;
     private float healthChangeRemainder;
@@ -86,6 +95,12 @@ public class PlayerStatsManager : CharacterStatsManager
             availableAttributePoints++;
         }
 
+        ProgressionChanged?.Invoke();
+    }
+
+    public void SetExperienceProgressionModel(ExperienceProgressionModel model)
+    {
+        experienceProgressionModel = model;
         ProgressionChanged?.Invoke();
     }
 

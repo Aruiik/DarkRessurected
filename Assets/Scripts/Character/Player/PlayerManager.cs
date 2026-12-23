@@ -11,18 +11,18 @@ public enum ExperienceRewardModel
 
 public class PlayerManager : CharacterManager 
 {
-    private static ExperienceRewardModel sessionExperienceRewardModel = ExperienceRewardModel.FixedPerKill;
+    private static ExperienceProgressionModel sessionExperienceProgressionModel = ExperienceProgressionModel.Linear;
 
-    public static ExperienceRewardModel SessionExperienceRewardModel => sessionExperienceRewardModel;
+    public static ExperienceProgressionModel SessionExperienceProgressionModel => sessionExperienceProgressionModel;
 
-    public static void SetSessionExperienceRewardModel(ExperienceRewardModel model)
+    public static void SetSessionExperienceProgressionModel(ExperienceProgressionModel model)
     {
-        sessionExperienceRewardModel = model;
+        sessionExperienceProgressionModel = model;
     }
 
-    public static void ResetSessionExperienceRewardModel()
+    public static void ResetSessionExperienceProgressionModel()
     {
-        sessionExperienceRewardModel = ExperienceRewardModel.FixedPerKill;
+        sessionExperienceProgressionModel = ExperienceProgressionModel.Linear;
     }
 
     [Header("Debug menu")]
@@ -42,12 +42,13 @@ public class PlayerManager : CharacterManager
     protected override void Awake()
     {
         base.Awake();
-        experienceRewardModel = sessionExperienceRewardModel;
 
         playerLocomotionManager = GetComponent<PlayerLocomotionManager>();
         playerAnimatorManager = GetComponent<PlayerAnimatorManager>();
         playerStatsManager = GetComponent<PlayerStatsManager>();
         playerCombatManager = GetComponent<PlayerCombatManager>();
+        if (playerStatsManager != null)
+            playerStatsManager.SetExperienceProgressionModel(sessionExperienceProgressionModel);
     }
 
     private void Start()

@@ -49,23 +49,22 @@ public class TitleScreenManager : MonoBehaviour
             EventSystem.current.SetSelectedGameObject(null);
     }
 
-    public void CycleExperienceRewardModel()
+    public void CycleExperienceProgressionModel()
     {
-        int next = ((int)PlayerManager.SessionExperienceRewardModel + 1) % 3;
-        PlayerManager.SetSessionExperienceRewardModel((ExperienceRewardModel)next);
+        int next = ((int)PlayerManager.SessionExperienceProgressionModel + 1) % 2;
+        PlayerManager.SetSessionExperienceProgressionModel((ExperienceProgressionModel)next);
         RefreshExperienceModelButton();
     }
 
     private void RefreshExperienceModelButton()
     {
         if (experienceModelButtonText == null) return;
-        string modelName = PlayerManager.SessionExperienceRewardModel switch
+        string modelName = PlayerManager.SessionExperienceProgressionModel switch
         {
-            ExperienceRewardModel.RandomRangePerKill => "Random Range Per Kill",
-            ExperienceRewardModel.EnemyHealthScaled => "Enemy Health Scaled",
-            _ => "Fixed Per Kill"
+            ExperienceProgressionModel.Exponential => "Exponential",
+            _ => "Linear"
         };
-        experienceModelButtonText.text = "XP Model: " + modelName;
+        experienceModelButtonText.text = "XP Growth: " + modelName;
     }
 
     private static Transform FindChild(Transform parent, string childName)

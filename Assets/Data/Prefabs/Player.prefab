@@ -1698,7 +1698,7 @@ MonoBehaviour:
   character: {fileID: 0}
   staminaRegenerationDelay: 2
   staminaRegenerationAmmount: 2
-  endurance: 30
+  endurance: 39
   vitality: 10
   strength: 15
   level: 1

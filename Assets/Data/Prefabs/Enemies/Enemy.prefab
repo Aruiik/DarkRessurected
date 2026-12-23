@@ -1667,6 +1667,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyStatsManager
   maxHealth: 100
   currentHealth: 100
+  healthIncreasePerPlayerLevel: 0.1
 --- !u!114 &-5633353179666816759
 MonoBehaviour:
   m_ObjectHideFlags: 0

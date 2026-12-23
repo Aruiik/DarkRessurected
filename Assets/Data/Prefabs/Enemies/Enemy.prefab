@@ -1119,6 +1119,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7324286822496694073}
+  - {fileID: 7803080676823800564}
   m_Father: {fileID: 4382102874512096685}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5093676428868787156
@@ -1626,7 +1627,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyManager
   characterController: {fileID: 0}
+  character: {fileID: 0}
   animator: {fileID: 0}
+  characterEffectsManager: {fileID: 0}
+  characterAnimatorManager: {fileID: 0}
   isPerformingAction: 0
   isGrounded: 1
   isJumping: 0
@@ -1635,6 +1639,20 @@ MonoBehaviour:
   canMove: 1
   isDead: 0
   enemyStatsManager: {fileID: 0}
+  detectionRadius: 12
+  attackRange: 1.7
+  moveSpeed: 2.8
+  turnSpeed: 540
+  attackCooldown: 1.6
+  attackWindup: 0.42
+  attackActiveTime: 0.18
+  attackDamage: 12
+  weaponHitboxPadding: 0.08
+  swingHitboxCenter: {x: 0, y: 1, z: 0.75}
+  swingHitboxSize: {x: 1.2, y: 1.4, z: 2}
+  attackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!114 &233664944807694110
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1797,6 +1815,34 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &612340001122334455
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7282393190844545722}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 159e3d41dbf94844881f48bb6790b082, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyVisualSetup
+  redTint: {r: 1, g: 0.2, b: 0.2, a: 1}
+--- !u!114 &612340001122334456
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7282393190844545722}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c29d5583c1f47b18ea3957b62b0feaf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHealthBar
+  width: 0.9
+  height: 0.09
+  heightAboveCharacter: 0.25
 --- !u!1 &7436557706702785832
 GameObject:
   m_ObjectHideFlags: 0
@@ -2273,32 +2319,65 @@ Transform:
   - {fileID: 7512894731976767248}
   m_Father: {fileID: 8381873991729749697}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-
---- !u!114 &612340001122334455
-MonoBehaviour:
+--- !u!1001 &7525455567797367961
+PrefabInstance:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 3483782327043440542}
+    m_Modifications:
+    - target: {fileID: 298879695288544877, guid: 9f6ef201ff3e67a4899726ff083bee92, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.0244
+      objectReference: {fileID: 0}
+    - target: {fileID: 298879695288544877, guid: 9f6ef201ff3e67a4899726ff083bee92, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.0444
+      objectReference: {fileID: 0}
+    - target: {fileID: 298879695288544877, guid: 9f6ef201ff3e67a4899726ff083bee92, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.014
+      objectReference: {fileID: 0}
+    - target: {fileID: 298879695288544877, guid: 9f6ef201ff3e67a4899726ff083bee92, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.49914902
+      objectReference: {fileID: 0}
+    - target: {fileID: 298879695288544877, guid: 9f6ef201ff3e67a4899726ff083bee92, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.49914902
+      objectReference: {fileID: 0}
+    - target: {fileID: 298879695288544877, guid: 9f6ef201ff3e67a4899726ff083bee92, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.5008498
+      objectReference: {fileID: 0}
+    - target: {fileID: 298879695288544877, guid: 9f6ef201ff3e67a4899726ff083bee92, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.50084937
+      objectReference: {fileID: 0}
+    - target: {fileID: 298879695288544877, guid: 9f6ef201ff3e67a4899726ff083bee92, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 179.805
+      objectReference: {fileID: 0}
+    - target: {fileID: 298879695288544877, guid: 9f6ef201ff3e67a4899726ff083bee92, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 90
+      objectReference: {fileID: 0}
+    - target: {fileID: 298879695288544877, guid: 9f6ef201ff3e67a4899726ff083bee92, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: -90
+      objectReference: {fileID: 0}
+    - target: {fileID: 2922532386158409164, guid: 9f6ef201ff3e67a4899726ff083bee92, type: 3}
+      propertyPath: m_Name
+      value: MedievalSword
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9f6ef201ff3e67a4899726ff083bee92, type: 3}
+--- !u!4 &7803080676823800564 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 298879695288544877, guid: 9f6ef201ff3e67a4899726ff083bee92, type: 3}
+  m_PrefabInstance: {fileID: 7525455567797367961}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7282393190844545722}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 159e3d41dbf94844881f48bb6790b082, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyVisualSetup
-  redTint: {r: 1, g: 0.2, b: 0.2, a: 1}
---- !u!114 &612340001122334456
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7282393190844545722}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4c29d5583c1f47b18ea3957b62b0feaf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyHealthBar
-  width: 0.9
-  height: 0.09
-  heightAboveCharacter: 0.25

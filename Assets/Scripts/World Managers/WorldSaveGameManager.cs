@@ -143,7 +143,7 @@ public class WorldSaveGameManager : MonoBehaviour
     public void ReturnToMainMenu()
     {
         Time.timeScale = 1f;
-        PlayerManager.ResetSessionExperienceRewardModel();
+        PlayerManager.ResetSessionExperienceProgressionModel();
         CharacterManager[] characters = FindObjectsByType<CharacterManager>(FindObjectsSortMode.None);
         foreach (CharacterManager character in characters)
             if (character != null) Destroy(character.gameObject);

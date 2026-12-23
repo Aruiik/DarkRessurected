@@ -232,23 +232,27 @@ public class PlayerProgressionUI : MonoBehaviour
     {
         if (stats == null || levelText == null) return;
 
-        levelText.text = $"Level {stats.Level}";
+        levelText.text = $"Level {stats.Level} / {PlayerStatsManager.MaxLevel}";
         healthText.text = $"Health: {stats.currentHealth} / {stats.maxHealth}";
         staminaText.text = $"Stamina: {stats.currentStamina} / {stats.maxStamina}";
-        experienceText.text = $"XP: {stats.CurrentExperience} / {stats.ExperienceToNextLevel}";
+        experienceText.text = stats.IsAtMaxLevel
+            ? "XP: MAX LEVEL"
+            : $"XP: {stats.CurrentExperience} / {stats.ExperienceToNextLevel}";
         pointsText.text = $"Attribute points: {stats.AvailableAttributePoints}";
-        enduranceText.text = $"Endurance: {stats.endurance}";
-        vitalityText.text = $"Vitality: {stats.vitality}";
-        strengthText.text = $"Strength: {stats.strength}";
+        enduranceText.text = $"Endurance: {stats.endurance} / {PlayerStatsManager.MaxAttributeValue}";
+        vitalityText.text = $"Vitality: {stats.vitality} / {PlayerStatsManager.MaxAttributeValue}";
+        strengthText.text = $"Strength: {stats.strength} / {PlayerStatsManager.MaxAttributeValue}";
 
-        bool canSpend = stats.AvailableAttributePoints > 0;
-        enduranceButton.interactable = canSpend;
-        vitalityButton.interactable = canSpend;
-        strengthButton.interactable = canSpend;
-        Color labelColor = canSpend ? Color.white : new Color(0.42f, 0.42f, 0.42f, 1f);
-        enduranceButton.GetComponentInChildren<Text>().color = labelColor;
-        vitalityButton.GetComponentInChildren<Text>().color = labelColor;
-        strengthButton.GetComponentInChildren<Text>().color = labelColor;
+        SetAttributeButtonState(enduranceButton, PlayerAttribute.Endurance);
+        SetAttributeButtonState(vitalityButton, PlayerAttribute.Vitality);
+        SetAttributeButtonState(strengthButton, PlayerAttribute.Strength);
+    }
+
+    private void SetAttributeButtonState(Button button, PlayerAttribute attribute)
+    {
+        bool canSpend = stats.AvailableAttributePoints > 0 && stats.CanIncreaseAttribute(attribute);
+        button.interactable = canSpend;
+        button.GetComponentInChildren<Text>().color = canSpend ? Color.white : new Color(0.42f, 0.42f, 0.42f, 1f);
     }
 
     private void Unbind()

@@ -17,6 +17,9 @@ public enum ExperienceProgressionModel
 
 public class PlayerStatsManager : CharacterStatsManager
 {
+    public const int MaxLevel = 20;
+    public const int MaxAttributeValue = 40;
+
     [Header("Player Stats")]
     public int endurance = 1;
     [FormerlySerializedAs("vigor")]
@@ -39,6 +42,7 @@ public class PlayerStatsManager : CharacterStatsManager
     public event Action ProgressionChanged;
 
     public int Level => level;
+    public bool IsAtMaxLevel => level >= MaxLevel;
     public int CurrentExperience => currentExperience;
     public int ExperienceToNextLevel => experienceProgressionModel switch
     {
@@ -46,6 +50,13 @@ public class PlayerStatsManager : CharacterStatsManager
         _ => Mathf.Max(1, 100 * level + 100)
     };
     public int AvailableAttributePoints => availableAttributePoints;
+    public bool CanIncreaseAttribute(PlayerAttribute attribute) => attribute switch
+    {
+        PlayerAttribute.Endurance => endurance < MaxAttributeValue,
+        PlayerAttribute.Vitality => vitality < MaxAttributeValue,
+        PlayerAttribute.Strength => strength < MaxAttributeValue,
+        _ => false
+    };
     private float staminaChangeRemainder;
     private float healthChangeRemainder;
     private int lastHealthValue;
@@ -72,10 +83,12 @@ public class PlayerStatsManager : CharacterStatsManager
 
     public void InitializeStats()
     {
-        endurance = Mathf.Max(1, endurance);
-        vitality = Mathf.Max(1, vitality);
-        strength = Mathf.Max(1, strength);
-        level = Mathf.Max(1, level);
+        endurance = Mathf.Clamp(endurance, 1, MaxAttributeValue);
+        vitality = Mathf.Clamp(vitality, 1, MaxAttributeValue);
+        strength = Mathf.Clamp(strength, 1, MaxAttributeValue);
+        level = Mathf.Clamp(level, 1, MaxLevel);
+        if (IsAtMaxLevel)
+            currentExperience = 0;
         maxStamina = CalculateStaminaBasedOnEnduranceLevel(endurance);
         maxHealth = CalculateHealthBasedOnVitalityLevel(vitality);
         SetCurrentStamina(maxStamina);
@@ -85,15 +98,18 @@ public class PlayerStatsManager : CharacterStatsManager
 
     public void GainExperience(int amount)
     {
-        if (amount <= 0) return;
+        if (amount <= 0 || IsAtMaxLevel) return;
 
         currentExperience += amount;
-        while (currentExperience >= ExperienceToNextLevel)
+        while (level < MaxLevel && currentExperience >= ExperienceToNextLevel)
         {
             currentExperience -= ExperienceToNextLevel;
             level++;
             availableAttributePoints++;
         }
+
+        if (IsAtMaxLevel)
+            currentExperience = 0;
 
         ProgressionChanged?.Invoke();
     }
@@ -106,7 +122,7 @@ public class PlayerStatsManager : CharacterStatsManager
 
     public bool SpendAttributePoint(PlayerAttribute attribute)
     {
-        if (availableAttributePoints <= 0) return false;
+        if (availableAttributePoints <= 0 || !CanIncreaseAttribute(attribute)) return false;
 
         switch (attribute)
         {
